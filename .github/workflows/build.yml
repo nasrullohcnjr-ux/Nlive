@@ -1,0 +1,39 @@
+name: Build Nlive APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Debug APK
+        run: flutter build apk --debug
+
+      - name: Rename APK to Nlive.apk
+        run: cp build/app/outputs/flutter-apk/app-debug.apk Nlive.apk
+
+      - name: Upload Nlive.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nlive-apk
+          path: Nlive.apk
