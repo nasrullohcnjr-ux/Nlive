@@ -23,6 +23,12 @@ jobs:
         with:
           channel: 'stable'
 
+      - name: Initialize Flutter project if pubspec.yaml is missing
+        run: |
+          if [ ! -f pubspec.yaml ]; then
+            flutter create --org com.hhn0102 --project-name nlive .
+          fi
+
       - name: Install dependencies
         run: flutter pub get
 
