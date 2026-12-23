@@ -23,10 +23,17 @@ jobs:
         with:
           channel: 'stable'
 
-      - name: Initialize Flutter project if pubspec.yaml is missing
+      - name: Generate Android wrapper if missing
         run: |
-          if [ ! -f pubspec.yaml ]; then
+          if [ ! -f android/gradlew ]; then
             flutter create --org com.hhn0102 --project-name nlive .
+          fi
+
+      - name: Add Camera, Mic & Internet permissions
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "android.permission.CAMERA" "$MANIFEST"; then
+            sed -i 's/<application/<uses-permission android:name="android.permission.INTERNET"\/>\n    <uses-permission android:name="android.permission.CAMERA"\/>\n    <uses-permission android:name="android.permission.RECORD_AUDIO"\/>\n    <application/' "$MANIFEST"
           fi
 
       - name: Install dependencies
